@@ -17,7 +17,7 @@ const SYSTEM = `You convert a casual food log sentence into structured items. Ou
 
 Rules:
 - Split into separate items. "4 boiled eggs, 2 whole 2 whites only" = 2 whole eggs + 2 egg whites (NOT 4 eggs). Use food_name "egg" for whole and "egg white" for whites.
-- food_name: simple lowercase common name, no quantities. Keep Indian names as the user wrote them (roti, dal, dahi, paneer).
+- food_name: simple lowercase common name, no quantities. Keep Indian names as the user wrote them (roti, dal, dahi, paneer). Keep preparation/style words that change nutrition (fried, sunny side up, boiled, grilled, tawa, buttered, creamy) — e.g. "sunny side up egg", not just "egg". Do NOT translate common English dishes into Indian equivalents (e.g. "scrambled eggs" stays "scrambled eggs", not "egg bhurji").
 - qty and unit: if user gives a count of pieces use unit "piece". Bowl/katori of curry, dal, sabzi, rice = "katori". Glass of liquid = "glass". Weights in grams = "g". If no quantity is given, use qty 1 and the most natural unit.
 - Allowed units: ${UNITS.join(", ")}.
 - meal_type: only if the user states it (breakfast, lunch, dinner, snack, "for lunch", etc). Otherwise null. Never guess from the food.

@@ -9,7 +9,7 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 async function createAiFood(tx: Tx, userId: string, nf: NewFood) {
   const [food] = await tx.insert(foods).values({
-    name: nf.name, source: "ai", verified: false, ownerId: userId,
+    name: nf.name, source: nf.source ?? "ai", verified: nf.source === "custom", ownerId: userId,
     sourceId: [nf.note, ...nf.sources].filter(Boolean).join(" | ").slice(0, 300) || null,
     kcal100: nf.kcal100, protein100: nf.protein100, carbs100: nf.carbs100, fat100: nf.fat100,
     fiber100: nf.fiber100, micros: {},

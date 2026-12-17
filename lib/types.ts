@@ -28,6 +28,8 @@ export const NewFood = z
     portions: z.array(z.object({ unit: z.enum(UNITS), grams: z.number().positive().max(2000) })).max(6).default([]),
     note: z.string().max(300).optional(),
     sources: z.array(z.string().max(120)).max(3).default([]),
+    // ai = LLM estimate, custom = entered manually from a label
+    source: z.enum(["ai", "custom"]).optional(),
   })
   .refine((f) => f.protein100 + f.carbs100 + f.fat100 <= 105 && f.fiber100 <= f.carbs100 + 0.5, "Nutrition values look inconsistent");
 

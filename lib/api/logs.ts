@@ -28,6 +28,7 @@ const toPayload = (i: any) => {
           fiber100: f.fiber100 ?? 0,
           portions: Object.entries(f.portions ?? {}).map(([unit, grams]) => ({ unit, grams })),
           note: f.note, sources: f.sources ?? [],
+          source: f.source === "custom" ? "custom" : "ai",
         }
       : undefined,
   };
