@@ -1,8 +1,14 @@
+import type { WeekSummary } from "@/lib/weekly";
+import type { DayType } from "@/lib/dayTypes";
+
 export type DayData = {
   logs: { id: string; mealType: string; loggedAt: string; rawText: string; items: any[] }[];
   totals: { kcal: number; protein: number; carbs: number; fat: number; micros: Record<string, number> };
   streak: number;
   loggedToday: boolean;
+  week?: WeekSummary | null;
+  dayType?: DayType;
+  dayTypeLocked?: boolean;
 };
 
 async function j<T>(res: Response): Promise<T> {
@@ -49,7 +55,38 @@ export const saveLog = (mealType: string, rawText: string, items: any[]) =>
 export const getDay = (date: string) =>
   fetch(`/api/day?date=${date}&tz=${encodeURIComponent(tz())}`).then((r) => j<DayData>(r));
 
-export const deleteItem = (id: string) => fetch(`/api/log-items/${id}`, { method: "DELETE" }).then((r) => j(r));
+export const setDayType = (date: string, type: string) =>
+  fetch("/api/day-type", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ date, type }),
+  }).then((r) => j<{ date: string; type: string }>(r));
+
+export type ItemSnapshot = {
+  mealType: string;
+  loggedAt: string | null;
+  rawText: string;
+  item: any;
+};
+
+export const deleteItem = (id: string) =>
+  fetch(`/api/log-items/${id}`, { method: "DELETE" }).then((r) =>
+    j<{ ok: boolean; snapshot: ItemSnapshot }>(r),
+  );
+
+export const restoreItem = (snapshot: ItemSnapshot) =>
+  fetch("/api/log-items/restore", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(snapshot),
+  }).then((r) => j<{ ok: boolean; id: string }>(r));
+
+export const updateItem = (id: string, patch: Record<string, any>) =>
+  fetch(`/api/log-items/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  }).then((r) => j<{ ok: boolean; item: any; mealType: string }>(r));
 
 export const updateItemQty = (id: string, qty: number) =>
   fetch(`/api/log-items/${id}`, {

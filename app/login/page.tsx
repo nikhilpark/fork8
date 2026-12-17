@@ -111,33 +111,33 @@ export default function LoginPage() {
   const showTerms = step === "form" && (mode === "signup" || mode === "otp");
 
   const field =
-    "h-12 w-full rounded-xl border border-[#dce7de] bg-white px-4 text-base text-[#17231e] outline-none placeholder:text-[#9ca8a0] focus:border-[#28a866]";
-  const linkBtn = "min-h-11 text-sm font-medium text-[#208850]";
+    "h-12 w-full rounded-xl border border-line bg-surface px-4 text-base text-ink outline-none placeholder:text-muted focus:border-brand";
+  const linkBtn = "min-h-11 text-sm font-medium text-brandstrong";
 
   return (
-    <main className="min-h-dvh bg-[#f6f8f6] px-5 py-8 text-[#17231e]" style={{ colorScheme: "light" }}>
+    <main className="min-h-dvh bg-app px-5 py-8 text-ink" style={{ colorScheme: "light" }}>
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-md flex-col">
         <Link href="/" className="flex items-center gap-2">
-          <div className="grid size-8 place-items-center rounded-xl bg-[#d9f5df] text-[#167a46]">
+          <div className="grid size-8 place-items-center rounded-xl bg-brandsoft text-brandstrong">
             <Utensils size={16} />
           </div>
           <span className="text-xl font-semibold tracking-tight">
-            fork<span className="text-[#28a866]">8</span>
+            fork<span className="text-brandstrong">8</span>
           </span>
         </Link>
 
         <div className="flex flex-1 flex-col justify-center py-10">
           <h1 className="text-4xl font-semibold tracking-tight">{copy.h}</h1>
-          <p className="mt-3 text-[#718078]">{copy.p}</p>
+          <p className="mt-3 text-muted">{copy.p}</p>
 
           {showToggle && (
-            <div className="mt-7 flex rounded-xl bg-white p-1 text-sm shadow-sm">
+            <div className="mt-7 flex rounded-xl bg-surface p-1 text-sm shadow-sm">
               {([["signin", "Password"], ["otp", "Email code"]] as const).map(([m, label]) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => go(m)}
-                  className={`min-h-10 flex-1 rounded-lg py-2 font-medium ${mode === m ? "bg-[#e2f5e7] text-[#208850]" : "text-[#89968e]"}`}
+                  className={`min-h-10 flex-1 rounded-lg py-2 font-medium ${mode === m ? "bg-brandsoft text-brandstrong" : "text-muted"}`}
                 >
                   {label}
                 </button>
@@ -147,10 +147,10 @@ export default function LoginPage() {
 
           <form
             onSubmit={submit}
-            className={`${showToggle ? "mt-4" : "mt-7"} space-y-3 rounded-3xl bg-white p-5 shadow-[0_4px_20px_-18px_#19352a]`}
+            className={`${showToggle ? "mt-4" : "mt-7"} space-y-3 rounded-3xl bg-surface p-5 shadow-[0_4px_20px_-18px_#19352a]`}
           >
             {showEmail && (
-              <label className="block text-sm text-[#718078]">
+              <label className="block text-sm text-muted">
                 Email
                 <input
                   type="email" required autoComplete="email" value={email}
@@ -161,7 +161,7 @@ export default function LoginPage() {
             )}
 
             {showPassword && (
-              <label className="block text-sm text-[#718078]">
+              <label className="block text-sm text-muted">
                 {step === "newpass" ? "New password" : "Password"}
                 <div className="relative mt-2">
                   <input
@@ -173,7 +173,7 @@ export default function LoginPage() {
                   <button
                     type="button" onClick={() => setShowPw(!showPw)}
                     aria-label={showPw ? "Hide password" : "Show password"}
-                    className="absolute right-1 top-1 grid size-10 place-items-center rounded-lg text-[#89968e]"
+                    className="absolute right-1 top-1 grid size-10 place-items-center rounded-lg text-muted"
                   >
                     {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -182,7 +182,7 @@ export default function LoginPage() {
             )}
 
             {showCode && (
-              <label className="block text-sm text-[#718078]">
+              <label className="block text-sm text-muted">
                 Code
                 <input
                   inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={10}
@@ -192,18 +192,18 @@ export default function LoginPage() {
               </label>
             )}
 
-            {info && <p className="rounded-xl bg-[#eff8f0] px-3 py-2 text-sm text-[#3f5a49]">{info}</p>}
-            {err && <p className="rounded-xl bg-[#fdeceb] px-3 py-2 text-sm text-[#b42318]">{err}</p>}
+            {info && <p className="rounded-xl bg-brandsoft px-3 py-2 text-sm text-ink">{info}</p>}
+            {err && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{err}</p>}
 
             <button
               disabled={busy}
-              className="min-h-14 w-full rounded-2xl bg-[#1e9b59] font-semibold text-white shadow-lg shadow-[#1e9b59]/20 disabled:opacity-60"
+              className="min-h-14 w-full rounded-2xl bg-brand font-semibold text-white shadow-lg shadow-brand/20 disabled:opacity-60"
             >
               {busy ? "Please wait…" : cta}
             </button>
 
             {showTerms && (
-              <p className="text-center text-xs text-[#89968e]">
+              <p className="text-center text-xs text-muted">
                 By continuing you agree to our{" "}
                 <Link href="/terms" className="underline">Terms</Link> and{" "}
                 <Link href="/privacy" className="underline">Privacy Policy</Link>.
@@ -221,14 +221,14 @@ export default function LoginPage() {
               <button type="button" onClick={() => go("forgot")} className={linkBtn}>Forgot password?</button>
             )}
             {step === "form" && (mode === "signin" || mode === "otp") && (
-              <button type="button" onClick={() => go("signup")} className="min-h-11 text-sm text-[#718078]">
-                New here? <span className="font-medium text-[#208850]">Create an account</span>
+              <button type="button" onClick={() => go("signup")} className="min-h-11 text-sm text-muted">
+                New here? <span className="font-medium text-brandstrong">Create an account</span>
               </button>
             )}
             {step === "form" && (mode === "signup" || mode === "forgot") && (
-              <button type="button" onClick={() => go("signin")} className="min-h-11 text-sm text-[#718078]">
+              <button type="button" onClick={() => go("signin")} className="min-h-11 text-sm text-muted">
                 {mode === "signup" ? "Already have an account? " : ""}
-                <span className="font-medium text-[#208850]">{mode === "signup" ? "Sign in" : "Back to sign in"}</span>
+                <span className="font-medium text-brandstrong">{mode === "signup" ? "Sign in" : "Back to sign in"}</span>
               </button>
             )}
           </div>

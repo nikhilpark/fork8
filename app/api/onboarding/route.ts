@@ -26,6 +26,7 @@ export async function POST(req: Request) {
       await tx.insert(goals).values({
         userId: user.id, type: b.goalType, rateKgPerWeek: b.rateKgPerWeek,
         kcal: b.kcal, proteinG: b.proteinG, carbsG: b.carbsG, fatG: b.fatG,
+        targetWeightKg: b.targetWeightKg ?? null, source: "manual",
       });
 
       await tx.insert(weightEntries).values({ userId: user.id, date: today, kg: b.weightKg });

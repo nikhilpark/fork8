@@ -8,21 +8,21 @@ export function MacroCard({ data, label }: { data: any; label: string }) {
       label: "Protein",
       avg: av.protein,
       target: t.protein,
-      color: "#65d99a",
+      color: "var(--brand)",
       lowIsBad: true,
     },
     {
       label: "Carbs",
       avg: av.carbs,
       target: t.carbs,
-      color: "#e8c86e",
+      color: "var(--warning)",
       lowIsBad: false,
     },
     {
       label: "Fat",
       avg: av.fat,
       target: t.fat,
-      color: "#df9a72",
+      color: "var(--coral)",
       lowIsBad: false,
     },
   ].map((r) => {
@@ -41,22 +41,22 @@ export function MacroCard({ data, label }: { data: any; label: string }) {
       : `${worst.label} is averaging ${Math.abs(worst.pct - 100)}% ${worst.pct < 100 ? "under" : "over"} target.`;
 
   return (
-    <div className="mt-4 rounded-2xl bg-white p-5">
+    <div className="mt-4 rounded-2xl bg-surface p-5">
       <div className="flex items-baseline justify-between">
         <h2 className="font-semibold">Macros vs target</h2>
-        <span className="text-xs text-[#89968e]">daily avg · {label}</span>
+        <span className="text-xs text-muted">daily avg · {label}</span>
       </div>
-      <p className="mt-2 text-sm text-[#4f5f56]">{takeaway}</p>
+      <p className="mt-2 text-sm text-muted">{takeaway}</p>
       <div className="mt-4 space-y-4">
         {rows.map((r) => (
           <div key={r.label}>
             <div className="flex items-baseline justify-between text-sm">
               <span className="font-medium">{r.label}</span>
-              <span className="tabular-nums text-[#718078]">
-                <strong className="text-[#17231e]">{Math.round(r.avg)}g</strong>{" "}
+              <span className="tabular-nums text-muted">
+                <strong className="text-ink">{Math.round(r.avg)}g</strong>{" "}
                 / {r.target}g
                 <span
-                  className={`ml-2 text-xs font-medium ${r.warn ? "text-[#b7791f]" : "text-[#208850]"}`}
+                  className={`ml-2 text-xs font-medium ${r.warn ? "text-warning" : "text-brandstrong"}`}
                 >
                   {r.state === "on"
                     ? "on target"
@@ -66,7 +66,7 @@ export function MacroCard({ data, label }: { data: any; label: string }) {
                 </span>
               </span>
             </div>
-            <div className="mt-2 h-2 rounded-full bg-[#eef3ef]">
+            <div className="mt-2 h-2 rounded-full bg-surface2">
               <div
                 className="h-full rounded-full"
                 style={{

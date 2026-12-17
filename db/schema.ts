@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, integer, real, timestamp, date, jsonb, boolean } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, integer, real, timestamp, date, jsonb, boolean, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const profiles = pgTable("profiles", {
   id: uuid("id").primaryKey(), // = supabase auth user id
@@ -22,6 +22,8 @@ export const goals = pgTable("goals", {
   proteinG: integer("protein_g").notNull(),
   carbsG: integer("carbs_g").notNull(),
   fatG: integer("fat_g").notNull(),
+  targetWeightKg: real("target_weight_kg"),
+  source: text("source").default("manual"), // manual | adaptive
   startedAt: timestamp("started_at", { withTimezone: true }).defaultNow(),
 });
 
@@ -85,3 +87,15 @@ export const weightEntries = pgTable("weight_entries", {
   date: date("date").notNull(),
   kg: real("kg").notNull(),
 });
+
+export const dayTypes = pgTable(
+  "day_types",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull(),
+    date: date("date").notNull(),
+    type: text("type").notNull().default("normal"), // normal | light | cheat | mega_cheat
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+  },
+  (t) => [uniqueIndex("day_types_user_id_date_idx").on(t.userId, t.date)],
+);

@@ -14,6 +14,7 @@ type Form = {
   dietType: "veg" | "eggetarian" | "non_veg";
   goal: GoalType;
   rate: number;
+  targetWeightKg: string;
   kcal: number;
   proteinG: number;
   carbsG: number;
@@ -40,6 +41,7 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
     dietType: p?.dietType ?? "non_veg",
     goal: g?.type ?? "lose",
     rate: g?.rateKgPerWeek || 0.5,
+    targetWeightKg: g?.targetWeightKg?.toString() ?? "",
     kcal: g?.kcal ?? 2000,
     proteinG: g?.proteinG ?? 120,
     carbsG: g?.carbsG ?? 220,
@@ -79,6 +81,13 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
     setBusy(true);
     setErr("");
     try {
+      const targetStr = form.targetWeightKg.trim();
+      const targetKg = form.goal !== "maintain" && targetStr !== "" ? Number(targetStr) : null;
+      if (targetKg !== null) {
+        if (!(targetKg >= 30 && targetKg <= 300)) throw new Error("Goal weight should be between 30 and 300 kg.");
+        if (form.goal === "lose" && targetKg >= w) throw new Error("Goal weight should be below your current weight when losing.");
+        if (form.goal === "gain" && targetKg <= w) throw new Error("Goal weight should be above your current weight when gaining.");
+      }
       await submitOnboarding({
         heightCm: h,
         weightKg: w,
@@ -90,6 +99,7 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         goalType: form.goal,
         rateKgPerWeek: form.goal === "maintain" ? 0 : form.rate,
+        targetWeightKg: targetKg,
         kcal: form.kcal,
         proteinG: form.proteinG,
         carbsG: form.carbsG,
@@ -105,27 +115,27 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
 
   const pick = (on: boolean) =>
     on
-      ? "border-[#28a866] bg-[#e7f7ea] text-[#208850]"
-      : "border-[#e1eae2] bg-white";
+      ? "border-brand bg-brandsoft text-brandstrong"
+      : "border-line bg-surface";
 
   return (
-    <main className="min-h-screen bg-[#f6f8f6] px-5 py-8 text-[#17231e]">
+    <main className="min-h-screen bg-app px-5 py-8 text-ink">
       <div className="mx-auto max-w-md">
         <div className="flex items-center justify-between">
           <span className="text-xl font-semibold">
-            fork<span className="text-[#28a866]">8</span>
+            fork<span className="text-brandstrong">8</span>
           </span>
-          <span className="text-sm text-[#89968e]">{step} of 5</span>
+          <span className="text-sm text-muted">{step} of 5</span>
         </div>
-        <div className="mt-5 h-1.5 rounded-full bg-[#dce9de]">
+        <div className="mt-5 h-1.5 rounded-full bg-surface3">
           <div
-            className="h-full rounded-full bg-[#28a866] transition-all"
+            className="h-full rounded-full bg-brand transition-all"
             style={{ width: `${step * 20}%` }}
           />
         </div>
 
         <div className="pt-16">
-          <p className="text-sm font-medium text-[#28a866]">
+          <p className="text-sm font-medium text-brandstrong">
             {labels[step - 1]}
           </p>
 
@@ -134,11 +144,11 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
               <h1 className="mt-3 text-4xl font-semibold tracking-tight">
                 Let&apos;s get to know you.
               </h1>
-              <p className="mt-3 text-[#718078]">
+              <p className="mt-3 text-muted">
                 We&apos;ll use this to set a starting point for your targets.
               </p>
 
-              <label className="mt-9 block text-sm text-[#718078]">
+              <label className="mt-9 block text-sm text-muted">
                 What should we call you?
                 <input
                   type="text"
@@ -147,7 +157,7 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
                   value={form.name}
                   onChange={(e) => set({ name: e.target.value })}
                   placeholder="Your first name"
-                  className="mt-2 h-12 w-full rounded-xl border border-[#dce7de] bg-white px-3 outline-none focus:border-[#28a866]"
+                  className="mt-2 h-12 w-full rounded-xl border border-line bg-surface px-3 outline-none focus:border-brand"
                 />
               </label>
 
@@ -159,7 +169,7 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
                     ["Age", "age"],
                   ] as const
                 ).map(([label, key]) => (
-                  <label key={key} className="text-sm text-[#718078]">
+                  <label key={key} className="text-sm text-muted">
                     {label}
                     <input
                       type="number"
@@ -168,7 +178,7 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
                       onChange={(e) =>
                         set({ [key]: e.target.value } as Partial<Form>)
                       }
-                      className="mt-2 h-12 w-full rounded-xl border border-[#dce7de] bg-white px-3 outline-none focus:border-[#28a866]"
+                      className="mt-2 h-12 w-full rounded-xl border border-line bg-surface px-3 outline-none focus:border-brand"
                     />
                   </label>
                 ))}
@@ -185,7 +195,7 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
                 ))}
               </div>
               {!step1Ok && (form.heightCm || form.weightKg || form.age) && (
-                <p className="mt-3 text-xs text-[#89968e]">
+                <p className="mt-3 text-xs text-muted">
                   Add your name, height 100–250 cm, weight 30–300 kg, and age
                   18+.
                 </p>
@@ -203,10 +213,10 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
                   <button
                     key={x.key}
                     onClick={() => set({ activity: x.key })}
-                    className={`w-full rounded-2xl border bg-white p-4 text-left ${form.activity === x.key ? "border-[#28a866] ring-2 ring-[#d8f3df]" : "border-[#e1eae2]"}`}
+                    className={`w-full rounded-2xl border bg-surface p-4 text-left ${form.activity === x.key ? "border-brand ring-2 ring-brand/30" : "border-line"}`}
                   >
                     <div className="font-medium">{x.title}</div>
-                    <div className="mt-1 text-sm text-[#89968e]">{x.desc}</div>
+                    <div className="mt-1 text-sm text-muted">{x.desc}</div>
                   </button>
                 ))}
               </div>
@@ -230,7 +240,7 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
                 ))}
               </div>
               {form.goal !== "maintain" && (
-                <label className="mt-10 block text-sm text-[#718078]">
+                <label className="mt-10 block text-sm text-muted">
                   Weekly pace: <strong>{form.rate.toFixed(2)} kg/week</strong>
                   <input
                     type="range"
@@ -239,12 +249,28 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
                     step={0.05}
                     value={form.rate}
                     onChange={(e) => set({ rate: Number(e.target.value) })}
-                    className="mt-5 w-full accent-[#28a866]"
+                    className="mt-5 w-full accent-brand"
                   />
                   <div className="mt-2 flex justify-between text-xs">
                     <span>0.25 kg/week</span>
                     <span>1 kg/week</span>
                   </div>
+                </label>
+              )}
+              {form.goal !== "maintain" && (
+                <label className="mt-8 block text-sm text-muted">
+                  Goal weight (kg) <span className="text-muted">· optional</span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min={30}
+                    max={300}
+                    step="0.1"
+                    value={form.targetWeightKg}
+                    onChange={(e) => set({ targetWeightKg: e.target.value })}
+                    placeholder={form.goal === "lose" ? "e.g. 68" : "e.g. 75"}
+                    className="mt-2 h-12 w-full rounded-xl border border-line bg-surface px-3 outline-none focus:border-brand"
+                  />
                 </label>
               )}
             </>
@@ -272,7 +298,7 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
               <h1 className="mt-3 text-4xl font-semibold">
                 Your starting point.
               </h1>
-              <p className="mt-3 text-[#718078]">
+              <p className="mt-3 text-muted">
                 Tap any number to adjust. You can change these later in your
                 profile.
               </p>
@@ -287,9 +313,9 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
                 ).map(([label, key, unit]) => (
                   <label
                     key={key}
-                    className="flex items-center justify-between rounded-2xl bg-white p-4"
+                    className="flex items-center justify-between rounded-2xl bg-surface p-4"
                   >
-                    <span className="text-[#718078]">{label}</span>
+                    <span className="text-muted">{label}</span>
                     <span className="flex items-center gap-2">
                       <input
                         type="number"
@@ -300,9 +326,9 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
                             [key]: Number(e.target.value),
                           } as Partial<Form>)
                         }
-                        className="w-24 rounded-lg border border-[#dce7de] px-2 py-1 text-right font-semibold tabular-nums outline-none focus:border-[#28a866]"
+                        className="w-24 rounded-lg border border-line px-2 py-1 text-right font-semibold tabular-nums outline-none focus:border-brand"
                       />
-                      <span className="text-sm text-[#89968e]">{unit}</span>
+                      <span className="text-sm text-muted">{unit}</span>
                     </span>
                   </label>
                 ))}
@@ -316,14 +342,14 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
         <button
           onClick={() => (step === 5 ? submit() : setStep(step + 1))}
           disabled={busy || (step === 1 && !step1Ok)}
-          className="mt-12 min-h-14 w-full rounded-2xl bg-[#1e9b59] font-semibold text-white disabled:opacity-50"
+          className="mt-12 min-h-14 w-full rounded-2xl bg-brand font-semibold text-white disabled:opacity-50"
         >
           {step === 5 ? (busy ? "Saving…" : "Start tracking") : "Continue"}
         </button>
         {step > 1 && (
           <button
             onClick={() => setStep(step - 1)}
-            className="mt-3 w-full py-3 text-sm text-[#718078]"
+            className="mt-3 w-full py-3 text-sm text-muted"
           >
             Back
           </button>
@@ -331,7 +357,7 @@ export function Onboarding({ step, setStep, initial, onDone, onCancel }: any) {
         {step === 1 && onCancel && (
           <button
             onClick={onCancel}
-            className="mt-3 w-full py-3 text-sm text-[#718078]"
+            className="mt-3 w-full py-3 text-sm text-muted"
           >
             Cancel
           </button>

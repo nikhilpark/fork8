@@ -9,6 +9,15 @@ export async function getInsights(p: { range?: 7 | 30 | 90; from?: string; to?: 
   return res.json();
 }
 
+export async function applyAdaptiveTargets(t: { kcal: number; proteinG: number; carbsG: number; fatG: number }) {
+  const res = await fetch("/api/goals", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(t),
+  });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Couldn't update targets");
+}
+
 export async function logWeight(kg: number) {
   const res = await fetch("/api/weight", {
     method: "POST",

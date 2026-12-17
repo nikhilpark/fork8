@@ -72,6 +72,7 @@ export const OnboardingBody = z.object({
   timezone: z.string().default("Asia/Hong_Kong"),
   goalType: z.enum(["lose", "maintain", "gain"]),
   rateKgPerWeek: z.number().min(0).max(1),
+  targetWeightKg: z.number().min(30).max(300).nullable().optional(),
   // final targets after the user's tweaks on the last screen
   kcal: z.number().int().min(1000).max(6000),
   proteinG: z.number().int().min(20).max(400),

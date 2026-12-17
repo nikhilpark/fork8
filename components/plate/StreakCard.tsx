@@ -32,17 +32,17 @@ export function StreakCard({
         : "One meal today extends your streak.";
 
   return (
-    <div className="sticky top-6 rounded-3xl bg-[#e7f4e9] p-6">
-      <Sparkles className="text-[#28a866]" size={20} />
+    <div className="sticky top-6 rounded-3xl bg-brandsoft p-6">
+      <Sparkles className="text-brandstrong" size={20} />
       <h3 className="mt-6 text-lg font-semibold">{title}</h3>
-      <p className="mt-2 text-sm leading-6 text-[#607168]">{sub}</p>
-      <div className="mt-7 h-2 rounded-full bg-white">
+      <p className="mt-2 text-sm leading-6 text-muted">{sub}</p>
+      <div className="mt-7 h-2 rounded-full bg-surface">
         <div
-          className="h-full rounded-full bg-[#35b56d] transition-all"
+          className="h-full rounded-full bg-brand transition-all"
           style={{ width: `${count === 0 ? 0 : pct}%` }}
         />
       </div>
-      <p className="mt-2 text-xs text-[#607168]">
+      <p className="mt-2 text-xs text-muted">
         {count === 0
           ? "No streak yet"
           : `${count} day logging streak · ${next - count} to go until ${next}`}

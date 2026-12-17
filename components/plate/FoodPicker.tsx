@@ -43,30 +43,30 @@ export function FoodPicker({ item, onPick, notify }: { item: DItem; onPick: (c: 
   };
 
   return (
-    <div className="mt-3 rounded-2xl bg-[#f6f8f6] p-2 dark:bg-[#111715]">
+    <div className="mt-3 rounded-2xl bg-app p-2 dark:bg-surface">
       <input
         value={q}
         onChange={(e) => { setQ(e.target.value); setErr(""); }}
         placeholder="Search foods…"
         autoFocus
-        className="h-10 w-full rounded-xl border border-[#dce7de] bg-white px-3 text-base outline-none focus:border-[#28a866] dark:bg-[#1b2520]"
+        className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-base outline-none focus:border-brand dark:bg-surface"
       />
       <div className="mt-2 max-h-52 overflow-y-auto">
-        {loading && <p className="px-3 py-2 text-xs text-[#89968e]">Searching…</p>}
+        {loading && <p className="px-3 py-2 text-xs text-muted">Searching…</p>}
         {!loading && list.length === 0 && (
-          <p className="px-3 py-2 text-xs text-[#89968e]">{searching ? "No matches. Try another word or search deeper." : "No suggestions. Type to search."}</p>
+          <p className="px-3 py-2 text-xs text-muted">{searching ? "No matches. Try another word or search deeper." : "No suggestions. Type to search."}</p>
         )}
         {list.map((c) => (
           <button
             key={c.foodId ?? "new"} onClick={() => onPick(c)}
-            className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-white dark:hover:bg-[#1b2520]"
+            className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-surface dark:hover:bg-surface"
           >
             <span className="flex min-w-0 items-center gap-1.5">
-              {item.food && sameFood(item.food, c) && <Check size={14} className="shrink-0 text-[#208850]" />}
+              {item.food && sameFood(item.food, c) && <Check size={14} className="shrink-0 text-brandstrong" />}
               <span className="truncate">{c.name}</span>
-              {c.source === "ai" && <span className="shrink-0 rounded bg-[#fff3d6] px-1 py-0.5 text-[10px] text-[#9b7526]">unverified</span>}
+              {c.source === "ai" && <span className="shrink-0 rounded bg-warningsoft px-1 py-0.5 text-[10px] text-warning">unverified</span>}
             </span>
-            <span className="shrink-0 text-xs tabular-nums text-[#89968e]">{Math.round(c.kcal100)} kcal/100g</span>
+            <span className="shrink-0 text-xs tabular-nums text-muted">{Math.round(c.kcal100)} kcal/100g</span>
           </button>
         ))}
       </div>
@@ -77,8 +77,8 @@ export function FoodPicker({ item, onPick, notify }: { item: DItem; onPick: (c: 
           disabled={deepBusy}
           className={
             noMatches
-              ? "mt-1 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#e2f5e7] px-3 text-sm font-medium text-[#198a4e] disabled:opacity-60"
-              : "mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-[#208850] disabled:opacity-60"
+              ? "mt-1 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brandsoft px-3 text-sm font-medium text-brandstrong disabled:opacity-60"
+              : "mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-brandstrong disabled:opacity-60"
           }
         >
           {deepBusy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
@@ -89,7 +89,7 @@ export function FoodPicker({ item, onPick, notify }: { item: DItem; onPick: (c: 
               : `Don't see it? Search deeper for “${query}”`}
         </button>
       )}
-      {err && <p className="mt-1 px-2 text-xs text-[#b42318]">{err}</p>}
+      {err && <p className="mt-1 px-2 text-xs text-danger">{err}</p>}
     </div>
   );
 }

@@ -7,7 +7,7 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 const num = (s: string) => (s.trim() === "" ? 0 : Number(s));
 
 const field =
-  "mt-1.5 h-12 w-full rounded-xl border border-[#dce7de] bg-white px-3 text-base text-[#17231e] outline-none focus:border-[#28a866] dark:border-[#2b3a32] dark:bg-[#1b2520] dark:text-[#edf5f0]";
+  "mt-1.5 h-12 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink outline-none focus:border-brand dark:border-line dark:bg-surface ";
 
 export function ManualFood({
   onClose,
@@ -72,14 +72,14 @@ export function ManualFood({
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/30">
-      <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-[#fbfdfb] p-5 pb-8 text-[#17231e] shadow-2xl dark:bg-[#17201c] dark:text-[#edf5f0]">
-        <div className="mx-auto h-1 w-10 rounded-full bg-[#d4ddd6]" />
+    <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/45 backdrop-blur-[3px]">
+      <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-[32px] bg-surface p-5 pb-8 text-ink shadow-2xl  ">
+        <div className="mx-auto h-1 w-10 rounded-full bg-surface3" />
         <div className="mt-5 flex items-start justify-between">
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-[#32a964]">From the label</p>
+            <p className="text-xs font-medium uppercase tracking-widest text-brandstrong">From the label</p>
             <h2 className="mt-1 text-xl font-semibold">Add food manually</h2>
-            <p className="mt-1 text-xs text-[#718078]">
+            <p className="mt-1 text-xs text-muted">
               Enter values from the packet. Saved to your foods when you log it.
             </p>
           </div>
@@ -88,7 +88,7 @@ export function ManualFood({
           </button>
         </div>
 
-        <label className="mt-5 block text-sm text-[#607168] dark:text-[#9fb0a6]">
+        <label className="mt-5 block text-sm text-muted dark:text-muted">
           Food name
           <input
             value={name}
@@ -101,7 +101,7 @@ export function ManualFood({
         </label>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <label className="block text-sm text-[#607168] dark:text-[#9fb0a6]">
+          <label className="block text-sm text-muted dark:text-muted">
             Serving size (g)
             <input
               type="number"
@@ -114,7 +114,7 @@ export function ManualFood({
               className={field}
             />
           </label>
-          <label className="block text-sm text-[#607168] dark:text-[#9fb0a6]">
+          <label className="block text-sm text-muted dark:text-muted">
             Calories (kcal)
             <input
               type="number"
@@ -127,7 +127,7 @@ export function ManualFood({
             />
           </label>
         </div>
-        <p className="mt-1.5 text-[11px] text-[#89968e]">
+        <p className="mt-1.5 text-[11px] text-muted">
           Values below are per serving. If the label lists per 100 g, set serving size to 100.
         </p>
 
@@ -140,7 +140,7 @@ export function ManualFood({
               ["Fiber (g, optional)", fiber, setFiber],
             ] as const
           ).map(([label, val, set]) => (
-            <label key={label} className="block text-sm text-[#607168] dark:text-[#9fb0a6]">
+            <label key={label} className="block text-sm text-muted dark:text-muted">
               {label}
               <input
                 type="number"
@@ -155,17 +155,17 @@ export function ManualFood({
           ))}
         </div>
 
-        {err && <p className="mt-4 text-sm text-[#b42318]">{err}</p>}
+        {err && <p className="mt-4 text-sm text-danger">{err}</p>}
 
         <button
           onClick={submit}
-          className="mt-5 min-h-12 w-full rounded-2xl bg-[#1e9b59] font-semibold text-white shadow-lg shadow-[#1e9b59]/20"
+          className="mt-5 min-h-12 w-full rounded-2xl bg-brand font-semibold text-white shadow-lg shadow-brand/20"
         >
           Add to meal
         </button>
         <button
           onClick={onClose}
-          className="mt-2 min-h-11 w-full text-sm font-medium text-[#718078]"
+          className="mt-2 min-h-11 w-full text-sm font-medium text-muted"
         >
           Cancel
         </button>

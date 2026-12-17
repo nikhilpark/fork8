@@ -79,14 +79,14 @@ export function WeightChart({
 
   return (
     <div className="mt-3" ref={box}>
-      <div className="flex items-baseline justify-between text-xs text-[#718078]">
+      <div className="flex items-baseline justify-between text-xs text-muted">
         <span>
-          <strong className="text-sm text-[#17231e]">{a.kg} kg</strong>
+          <strong className="text-sm text-ink">{a.kg} kg</strong>
           {" · "}
           {fmtDate(day(a.date))}
         </span>
         {points.length >= 2 && (
-          <span className={delta <= 0 ? "text-[#208850]" : "text-[#b7791f]"}>
+          <span className={delta <= 0 ? "text-brandstrong" : "text-warning"}>
             {delta > 0 ? "+" : ""}
             {delta} kg overall
           </span>
@@ -111,7 +111,7 @@ export function WeightChart({
               x2={W - R}
               y1={y(t)}
               y2={y(t)}
-              stroke="#dfe8e1"
+              stroke="var(--line)"
               strokeWidth="1"
             />
             <text
@@ -119,7 +119,7 @@ export function WeightChart({
               y={y(t) + 4}
               textAnchor="end"
               fontSize="12"
-              fill="#5f6f66"
+              fill="var(--muted)"
             >
               {t}
             </text>
@@ -133,7 +133,7 @@ export function WeightChart({
             y={H - 9}
             textAnchor={o === 0 ? "start" : o === D ? "end" : "middle"}
             fontSize="12"
-            fill="#5f6f66"
+            fill="var(--muted)"
           >
             {fmtDate(t0 + o * 864e5)}
           </text>
@@ -145,7 +145,7 @@ export function WeightChart({
             x2={x(a.date)}
             y1={T}
             y2={H - B}
-            stroke="#cfe3d6"
+            stroke="var(--line)"
             strokeWidth="1"
           />
         )}
@@ -153,7 +153,7 @@ export function WeightChart({
         {points.length >= 2 && (
           <polyline
             fill="none"
-            stroke="#28a866"
+            stroke="var(--brand)"
             strokeWidth="2.5"
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -167,15 +167,15 @@ export function WeightChart({
             cx={x(p.date)}
             cy={y(p.kg)}
             r={i === activeIdx ? 6 : 4.5}
-            fill={i === activeIdx ? "#28a866" : "#fff"}
-            stroke="#28a866"
+            fill={i === activeIdx ? "var(--brand)" : "var(--surface)"}
+            stroke="var(--brand)"
             strokeWidth="2"
           />
         ))}
       </svg>
 
       {points.length < 2 && (
-        <p className="mt-2 text-xs text-[#89968e]">
+        <p className="mt-2 text-xs text-muted">
           Log another weigh-in on a different day to see a line.
         </p>
       )}

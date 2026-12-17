@@ -1,3 +1,5 @@
+import { adjustTargets, normalizeDayType, type DayType } from "./dayTypes";
+
 type Sex = "male" | "female" | "other";
 type DayRow = { day: string; kcal: number; protein: number; carbs: number; fat: number };
 type MicroRow = { day: string; key: string; total: number };
@@ -23,15 +25,25 @@ export function buildInsights(a: {
   tz: string; from: string; to: string; sex: Sex;
   dayRows: DayRow[]; microRows: MicroRow[]; weights: Weight[];
   targets: Targets; goalType: string; goalRate: number;
+  dayTypes?: Record<string, string>;
 }) {
   const { tz, targets } = a;
   const byDay = new Map(a.dayRows.map((d) => [d.day, d] as const));
+  const baseTargets = {
+    kcal: targets.kcal,
+    protein: targets.proteinG,
+    carbs: targets.carbsG,
+    fat: targets.fatG,
+  };
   const all = Array.from({ length: 365 }, (_, i) => dateStr(364 - i, tz)).map((date) => {
     const d = byDay.get(date);
+    const dayType = normalizeDayType(a.dayTypes?.[date]);
+    const dayTarget = adjustTargets(baseTargets, dayType, a.sex);
     return {
       date,
       kcal: Math.round(d?.kcal ?? 0), protein: r1(d?.protein ?? 0),
       carbs: r1(d?.carbs ?? 0), fat: r1(d?.fat ?? 0), logged: !!d && d.kcal > 0,
+      dayType, dayTargetKcal: dayTarget.kcal,
     };
   });
 
@@ -47,6 +59,10 @@ export function buildInsights(a: {
   const n = logged.length || 1;
   const sum = (k: "kcal" | "protein" | "carbs" | "fat") => logged.reduce((s, d) => s + d[k], 0);
   const avg = { kcal: Math.round(sum("kcal") / n), protein: r1(sum("protein") / n), carbs: r1(sum("carbs") / n), fat: r1(sum("fat") / n) };
+
+  // day-type summary for the selected window (only non-normal days)
+  const dayTypeSummary: Record<Exclude<DayType, "normal">, number> = { light: 0, cheat: 0, mega_cheat: 0 };
+  for (const d of days) if (d.dayType !== "normal") dayTypeSummary[d.dayType]++;
 
   // micro gaps: average per logged day vs RDA, lowest first (needs 3+ logged days)
   const loggedDates = new Set(logged.map((d) => d.date));
@@ -105,16 +121,20 @@ export function buildInsights(a: {
     notes.push(shortP === 0
       ? `You hit your protein target on all ${logged.length} logged days.`
       : `Protein fell short on ${shortP} of ${logged.length} logged days. Curd, paneer, eggs or a whey scoop would close the gap.`);
-    const over = logged.filter((d) => d.kcal > targets.kcal * 1.1).length;
-    if (over > 0) notes.push(`You went more than 10% over your calorie target on ${over} of ${logged.length} logged days.`);
-    else notes.push(`Your average of ${avg.kcal} kcal/day is ${avg.kcal > targets.kcal ? "just over" : "within"} your ${targets.kcal} kcal target.`);
+    // Planned treat days are judged against their raised target, not as failures.
+    const regular = logged.filter((d) => d.dayType === "normal" || d.dayType === "light");
+    if (regular.length) {
+      const over = regular.filter((d) => d.kcal > d.dayTargetKcal * 1.1).length;
+      if (over > 0) notes.push(`You went more than 10% over your calorie target on ${over} of ${regular.length} regular days.`);
+      else notes.push(`Your average of ${avg.kcal} kcal/day is ${avg.kcal > targets.kcal ? "just over" : "within"} your ${targets.kcal} kcal target.`);
+    }
     if (logged.length < days.length * 0.6) notes.push(`You logged ${logged.length} of ${days.length} days in this period. More complete logs make these numbers more accurate.`);
   }
 
   return {
     from: a.from, to: a.to,
     targets: { kcal: targets.kcal, protein: targets.proteinG, carbs: targets.carbsG, fat: targets.fatG },
-    days, loggedDays: logged.length, avg, streak, microGaps,
+    days, loggedDays: logged.length, avg, streak, microGaps, dayTypeSummary,
     weight: { points, weeklyChangeKg, latest: asc.length ? asc[asc.length - 1].kg : null },
     targetCheck, notes: notes.slice(0, 3),
   };

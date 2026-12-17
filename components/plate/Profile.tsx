@@ -1,84 +1,120 @@
 "use client";
-import { Settings2 } from "lucide-react";
+import { LogOut, Settings2 } from "lucide-react";
 import { DIET_LABEL, GOAL_LABEL } from "./constants";
 
-export function Profile({ dark, setDark, setOnboard, me }: any) {
+type Theme = "light" | "dark" | "system";
+
+export function Profile({
+  me,
+  theme,
+  setTheme,
+  setOnboard,
+}: {
+  me: any;
+  theme: Theme;
+  setTheme: (t: Theme) => void;
+  setOnboard: (on: boolean) => void;
+}) {
   const p = me?.profile;
   const g = me?.goal;
   const name: string = p?.name ?? "";
   const email: string = me?.email ?? "";
+
   return (
     <>
       <div className="pt-8">
-        <p className="text-sm text-[#7b887f]">Your space</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Profile</h1>
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
+          Your space
+        </p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">Profile</h1>
       </div>
-      <div className="mt-6 flex items-center gap-4 rounded-2xl bg-white p-4">
-        <div className="grid size-14 place-items-center rounded-full bg-[#dff5e5] text-xl font-semibold uppercase text-[#208850]">
-          {(name || email).charAt(0) || "?"}
-        </div>
-        <div className="min-w-0">
-          <div className="truncate font-semibold">{name || email}</div>
-          <div className="truncate text-sm text-[#89968e]">
-            {name
-              ? email
-              : `${DIET_LABEL[p?.dietType] ?? "—"} · ${GOAL_LABEL[g?.type] ?? "—"}`}
+
+      <div className="mt-6 rounded-[28px] border border-line bg-surface p-4 shadow-lg">
+        <div className="flex items-center gap-4">
+          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brandsoft text-xl font-bold text-brandstrong">
+            {(name || email).charAt(0) || "?"}
           </div>
-          {name && (
-            <div className="text-xs text-[#89968e]">
-              {DIET_LABEL[p?.dietType] ?? "—"} · {GOAL_LABEL[g?.type] ?? "—"}
+          <div className="min-w-0">
+            <div className="truncate font-bold">{name || email}</div>
+            <div className="truncate text-sm text-muted">
+              {name ? email : `${DIET_LABEL[p?.dietType] ?? "—"} · ${GOAL_LABEL[g?.type] ?? "—"}`}
             </div>
+            {name && (
+              <div className="text-xs text-muted">
+                {DIET_LABEL[p?.dietType] ?? "—"} · {GOAL_LABEL[g?.type] ?? "—"}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+          {[
+            ["Height", p?.heightCm ? `${p.heightCm} cm` : "—"],
+            ["Weight", p?.weightKg ? `${p.weightKg} kg` : "—"],
+            ["Age", p?.age ? `${p.age} yrs` : "—"],
+          ].map(([l, v]) => (
+            <div key={l} className="rounded-2xl bg-surface2 px-2 py-3">
+              <div className="text-[10px] font-semibold text-muted">{l}</div>
+              <div className="mt-1 font-bold tabular-nums">{v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 rounded-[28px] border border-line bg-surface p-5 shadow-lg">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-bold">Daily targets</h2>
+          {g?.source === "adaptive" && (
+            <span className="rounded-full bg-brandsoft px-2 py-0.5 text-[10px] font-bold text-brandstrong">
+              Adaptive
+            </span>
           )}
         </div>
-      </div>
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        {[
-          ["Height", p?.heightCm ? `${p.heightCm} cm` : "—"],
-          ["Weight", p?.weightKg ? `${p.weightKg} kg` : "—"],
-          ["Age", p?.age ? `${p.age} yrs` : "—"],
-        ].map((x) => (
-          <div className="rounded-2xl bg-white p-4" key={x[0]}>
-            <div className="text-xs text-[#89968e]">{x[0]}</div>
-            <div className="mt-2 font-semibold tabular-nums">{x[1]}</div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-4 rounded-2xl bg-white p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold">Daily targets</h2>
-          <Settings2 size={17} className="text-[#89968e]" />
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+        <div className="mt-4 grid grid-cols-2 gap-3">
           {[
             ["Calories", g ? `${g.kcal} kcal` : "—"],
             ["Protein", g ? `${g.proteinG}g` : "—"],
             ["Carbs", g ? `${g.carbsG}g` : "—"],
             ["Fat", g ? `${g.fatG}g` : "—"],
           ].map(([l, v]) => (
-            <div key={l} className="rounded-xl bg-[#f4f8f4] p-3">
-              <span className="text-[#89968e]">{l}</span>
-              <strong className="ml-2">{v}</strong>
+            <div key={l} className="rounded-2xl bg-surface2 p-3">
+              <span className="text-[11px] font-semibold text-muted">{l}</span>
+              <strong className="mt-1 block text-lg font-bold tabular-nums">{v}</strong>
             </div>
           ))}
         </div>
+        {g?.targetWeightKg != null && (
+          <p className="mt-3 text-xs text-muted">
+            Goal weight {g.targetWeightKg} kg
+          </p>
+        )}
       </div>
-      {/* <div className="mt-4 rounded-2xl bg-white p-5">
-        <div className="flex items-center justify-between">
-          <span className="font-medium">Dark mode</span>
-          <button
-            onClick={() => setDark(!dark)}
-            className={`h-7 w-12 rounded-full p-1 ${dark ? "bg-[#1e9b59]" : "bg-[#dfe8e0]"}`}
-            aria-label="Toggle dark mode"
-          >
-            <span
-              className={`block size-5 rounded-full bg-white transition ${dark ? "translate-x-5" : ""}`}
-            />
-          </button>
+
+      <div className="mt-4 rounded-[28px] border border-line bg-surface p-5 shadow-lg">
+        <div className="flex items-center gap-2">
+          <h2 className="font-bold">Appearance</h2>
+          <Settings2 size={16} className="ml-auto text-muted" />
         </div>
-      </div> */}
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {(["light", "dark", "system"] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTheme(t)}
+              className={`min-h-11 rounded-2xl border px-1 text-xs font-semibold ${
+                theme === t
+                  ? "border-brand bg-brandsoft text-brandstrong"
+                  : "border-line bg-surface text-muted"
+              }`}
+            >
+              {t[0].toUpperCase() + t.slice(1)}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <button
         onClick={() => setOnboard(true)}
-        className="mt-4 min-h-12 w-full rounded-2xl border border-[#dce7de] bg-white font-medium text-[#218950]"
+        className="mt-4 min-h-14 w-full rounded-2xl bg-brand font-bold text-white shadow-lg shadow-brand/20 transition active:scale-[0.98]"
       >
         Edit profile & goals
       </button>
@@ -87,7 +123,7 @@ export function Profile({ dark, setDark, setOnboard, me }: any) {
           await fetch("/auth/signout", { method: "POST" });
           window.location.href = "/";
         }}
-        className="mt-3 min-h-12 w-full rounded-2xl text-sm font-medium text-[#718078]"
+        className="mt-3 min-h-14 w-full rounded-2xl font-semibold text-muted"
       >
         Sign out
       </button>

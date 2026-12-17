@@ -14,6 +14,9 @@ export type Item = {
   micros?: Record<string, number>;
   confidence?: number;
   estimated?: boolean;
+  mealType?: string;
+  loggedAt?: string;
+  rawText?: string;
 };
 
 export type Meal = { type: string; items: Item[] };
